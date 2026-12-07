@@ -32,3 +32,4 @@ jobs:
           name: extension
           path: .output/*.zip
           if-no-files-found: error
+          include-hidden-files: true
