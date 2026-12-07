@@ -5,7 +5,7 @@ import { applyBadge, clearBadge, computeBadge } from './badge'
 import { extractLinks } from './links'
 import { createPutioClient } from './putio/client'
 import { errorMessage, isUnauthorized } from './putio/errors'
-import { accessTokenItem, getSettings } from './storage'
+import { accessTokenItem, getSettings, migrateLegacyToken } from './storage'
 
 export const BADGE_ALARM = 'refresh-badge'
 export const CONTEXT_MENU_ID = 'send-to-putio'
@@ -60,6 +60,15 @@ export async function scheduleBadgeAlarm() {
     delayInMinutes: period,
     periodInMinutes: period,
   })
+}
+
+/** The alarm v2 used for its badge; it can survive the update to v3. */
+export const LEGACY_ALARM = 'getTransfers'
+
+/** Carry state over from v2: the login token, and drop its old alarm. */
+export async function migrateFromV2() {
+  await migrateLegacyToken()
+  await browser.alarms.clear(LEGACY_ALARM)
 }
 
 export async function createContextMenu() {

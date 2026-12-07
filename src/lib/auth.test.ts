@@ -95,11 +95,13 @@ describe('login / logout', () => {
     expect(await accessTokenItem.getValue()).toBeNull()
   })
 
-  it('clears the token and badge on logout', async () => {
+  it('clears the token, legacy token and badge on logout', async () => {
     await accessTokenItem.setValue('tok')
+    await fakeBrowser.storage.sync.set({ accessToken: 'v2' })
     await fakeBrowser.action.setBadgeText({ text: '3' })
     await logout()
     expect(await accessTokenItem.getValue()).toBeNull()
+    expect(await fakeBrowser.storage.sync.get('accessToken')).toEqual({})
     expect(await fakeBrowser.action.getBadgeText({})).toBe('')
   })
 })

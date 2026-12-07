@@ -1,7 +1,7 @@
 import { browser } from 'wxt/browser'
 
 import { API_BASE, CLIENT_ID } from './putio/client'
-import { accessTokenItem } from './storage'
+import { accessTokenItem, removeLegacyToken } from './storage'
 import { clearBadge } from './badge'
 
 export class AuthError extends Error {
@@ -75,5 +75,6 @@ export async function login() {
 
 export async function logout() {
   await accessTokenItem.removeValue()
+  await removeLegacyToken()
   await clearBadge()
 }

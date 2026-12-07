@@ -4,17 +4,41 @@ import {
   accessTokenItem,
   DEFAULT_SETTINGS,
   getSettings,
+  LEGACY_TOKEN_GRACE_MS,
   migrateLegacyToken,
+  removeLegacyToken,
   updateSettings,
   watchSettings,
 } from './storage'
 
 describe('migrateLegacyToken', () => {
-  it('moves a v2 token from sync to local storage', async () => {
+  const syncToken = async () =>
+    (await fakeBrowser.storage.sync.get('accessToken')).accessToken
+
+  it('copies a v2 token from sync to local storage', async () => {
     await fakeBrowser.storage.sync.set({ accessToken: 'old' })
     await migrateLegacyToken()
     expect(await accessTokenItem.getValue()).toBe('old')
-    expect(await fakeBrowser.storage.sync.get('accessToken')).toEqual({})
+  })
+
+  it('keeps the synced copy during the grace period for other browsers', async () => {
+    await fakeBrowser.storage.sync.set({ accessToken: 'old' })
+    const start = Date.parse('2026-12-01T00:00:00Z')
+    await migrateLegacyToken(start)
+    await migrateLegacyToken(start + LEGACY_TOKEN_GRACE_MS - 1)
+    expect(await syncToken()).toBe('old')
+
+    await migrateLegacyToken(start + LEGACY_TOKEN_GRACE_MS)
+    expect(await syncToken()).toBeUndefined()
+    expect(await accessTokenItem.getValue()).toBe('old')
+  })
+
+  it('only imports once, so logging out sticks', async () => {
+    await fakeBrowser.storage.sync.set({ accessToken: 'old' })
+    await migrateLegacyToken()
+    await accessTokenItem.removeValue()
+    await migrateLegacyToken()
+    expect(await accessTokenItem.getValue()).toBeNull()
   })
 
   it('keeps an existing local token', async () => {
@@ -22,12 +46,17 @@ describe('migrateLegacyToken', () => {
     await fakeBrowser.storage.sync.set({ accessToken: 'old' })
     await migrateLegacyToken()
     expect(await accessTokenItem.getValue()).toBe('new')
-    expect(await fakeBrowser.storage.sync.get('accessToken')).toEqual({})
   })
 
   it('does nothing without a legacy token', async () => {
     await migrateLegacyToken()
     expect(await accessTokenItem.getValue()).toBeNull()
+  })
+
+  it('removes the legacy token on request', async () => {
+    await fakeBrowser.storage.sync.set({ accessToken: 'old' })
+    await removeLegacyToken()
+    expect(await syncToken()).toBeUndefined()
   })
 })
 

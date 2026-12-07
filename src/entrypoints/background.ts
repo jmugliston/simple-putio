@@ -6,28 +6,27 @@ import {
   CONTEXT_MENU_ID,
   createContextMenu,
   linksFromClick,
+  migrateFromV2,
   refreshBadge,
   scheduleBadgeAlarm,
   sendToPutio,
   type RuntimeMessage,
 } from '@/lib/background'
-import {
-  accessTokenItem,
-  migrateLegacyToken,
-  settingsItem,
-} from '@/lib/storage'
+import { accessTokenItem, settingsItem } from '@/lib/storage'
 
 export default defineBackground({
   type: 'module',
   main() {
     browser.runtime.onInstalled.addListener(async () => {
       await createContextMenu()
-      await migrateLegacyToken()
+      await migrateFromV2()
       await scheduleBadgeAlarm()
       await refreshBadge()
     })
 
     browser.runtime.onStartup.addListener(async () => {
+      // Also finishes the legacy-token grace period on long-running installs
+      await migrateFromV2()
       await scheduleBadgeAlarm()
       await refreshBadge()
     })

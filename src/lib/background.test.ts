@@ -4,7 +4,9 @@ import { createFakeClient, makeTransfer, type FakeClient } from '@/test/utils'
 import {
   BADGE_ALARM,
   createContextMenu,
+  LEGACY_ALARM,
   linksFromClick,
+  migrateFromV2,
   refreshBadge,
   requestBadgeRefresh,
   scheduleBadgeAlarm,
@@ -215,5 +217,15 @@ describe('requestBadgeRefresh', () => {
     expect(fakeBrowser.runtime.sendMessage).toHaveBeenCalledWith({
       type: 'refresh-badge',
     })
+  })
+})
+
+describe('migrateFromV2', () => {
+  it('imports the v2 token and removes the v2 alarm', async () => {
+    fakeBrowser.alarms.clear = vi.fn().mockResolvedValue(true)
+    await fakeBrowser.storage.sync.set({ accessToken: 'v2-token' })
+    await migrateFromV2()
+    expect(await accessTokenItem.getValue()).toBe('v2-token')
+    expect(fakeBrowser.alarms.clear).toHaveBeenCalledWith(LEGACY_ALARM)
   })
 })
