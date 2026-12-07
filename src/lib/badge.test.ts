@@ -48,7 +48,7 @@ describe('computeBadge', () => {
 
 describe('applyBadge', () => {
   it('sets text and colour', async () => {
-    await applyBadge({ text: '4', color: '#000000' })
+    await applyBadge({ text: '4', color: BADGE_COLORS.ACTIVE })
     expect(await fakeBrowser.action.getBadgeText({})).toBe('4')
   })
 })

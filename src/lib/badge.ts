@@ -3,10 +3,16 @@ import { browser } from 'wxt/browser'
 import type { Transfer, TransferStatus } from './putio/types'
 import type { BadgeMode } from './storage'
 
+export interface BadgeColor {
+  background: string
+  text: string
+}
+
+// Match the app's --accent / --accent-fg and --success tokens (styles.css).
 export const BADGE_COLORS = {
-  ACTIVE: '#f59e0b',
-  DONE: '#16a34a',
-} as const
+  ACTIVE: { background: '#fdce45', text: '#1f1f23' },
+  DONE: { background: '#16a34a', text: '#ffffff' },
+} as const satisfies Record<string, BadgeColor>
 
 export const ACTIVE_STATUSES: TransferStatus[] = [
   'IN_QUEUE',
@@ -18,13 +24,13 @@ export const ACTIVE_STATUSES: TransferStatus[] = [
 
 export interface Badge {
   text: string
-  color?: string
+  color?: BadgeColor
 }
 
 /**
- * - active + completed → "2/3" (amber)
+ * - active + completed → "2/3" (yellow)
  * - completed only     → "3" (green)
- * - active only        → "2" (amber)
+ * - active only        → "2" (yellow)
  * - nothing            → "" (hidden)
  */
 export function computeBadge(
@@ -56,7 +62,9 @@ export function computeBadge(
 export async function applyBadge({ text, color }: Badge) {
   await browser.action.setBadgeText({ text })
   if (color) {
-    await browser.action.setBadgeBackgroundColor({ color })
+    await browser.action.setBadgeBackgroundColor({ color: color.background })
+    // Not available in every browser version; the background still applies.
+    await browser.action.setBadgeTextColor?.({ color: color.text })
   }
 }
 
