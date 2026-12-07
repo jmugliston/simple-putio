@@ -2,30 +2,33 @@ name: build
 
 on:
   push:
-    branches: ['main']
+    branches: ['main', 'next']
   pull_request:
-    branches: ['main']
+    branches: ['main', 'next']
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
-    strategy:
-      matrix:
-        node-version: [22.x]
-
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
         with:
-          version: 10
-      - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ matrix.node-version }}
+          node-version: 24
           cache: 'pnpm'
       - run: pnpm install --frozen-lockfile
-      - run: pnpm add -g c8
-      - run: |
-          shopt -s globstar
-      - run: pnpm run lint
+      - run: pnpm format:check
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test:coverage
+      - run: pnpm build
+      - run: pnpm check:build
+      - run: pnpm zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension
+          path: .output/*.zip
+          if-no-files-found: error

@@ -1,7 +1,11 @@
-simple-putio*.zip
-.vscode
+# Dependencies & build output
 node_modules
+.output
+.wxt
 coverage
-dist
-*.tsbuildinfo
+*.zip
+
+# Local configuration
 .env
+.env.*
+.vscode

@@ -7,8 +7,17 @@ updates:
       prefix: 'chore'
     schedule:
       interval: 'weekly'
-    allow:
-      - dependency-type: 'production'
+    groups:
+      dev-dependencies:
+        dependency-type: 'development'
+        update-types: ['minor', 'patch']
     ignore:
       - dependency-name: '*'
         update-types: ['version-update:semver-major']
+
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    commit-message:
+      prefix: 'chore'
+    schedule:
+      interval: 'monthly'
