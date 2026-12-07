@@ -2,6 +2,10 @@ import type { AccountInfo, TransferStatus } from './putio/types'
 
 const BYTE_UNITS = ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB']
 
+/** Shortens text to at most `max` characters, ending with an ellipsis. */
+export const truncate = (text: string, max: number) =>
+  text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text
+
 export function formatBytes(bytes: number | null | undefined, decimals = 1) {
   if (!bytes || bytes < 0) return '0 B'
   const i = Math.min(

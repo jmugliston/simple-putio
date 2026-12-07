@@ -68,6 +68,17 @@ describe('Popup', () => {
     expect(await screen.findByText(/25% used/)).toBeInTheDocument()
   })
 
+  it('links to the source code from the header', async () => {
+    await accessTokenItem.setValue('tok')
+    render(<Popup />)
+    const header = (await screen.findByRole('tab', { name: 'Files' })).closest(
+      'header'
+    )!
+    expect(
+      within(header).getByRole('link', { name: 'Source on GitHub' })
+    ).toHaveAttribute('href', 'https://github.com/jmugliston/simple-putio')
+  })
+
   it('switches tabs with clicks and arrow keys', async () => {
     await accessTokenItem.setValue('tok')
     const user = userEvent.setup()

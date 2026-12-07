@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { FolderInput, FolderPlus, Trash2 } from 'lucide-react'
 
+import { truncate } from '@/lib/format'
 import { Button } from '@/ui/Button'
 import { CopyButton } from '@/ui/CopyButton'
 import { Dialog } from '@/ui/Dialog'
 import { currentFolder, type Crumb } from './path'
 import { FolderPicker } from './FolderPicker'
+
+const BUTTON_NAME_MAX = 24
 
 export function NewFolderDialog({
   open,
@@ -105,12 +108,14 @@ export function MoveDialog({
             variant="primary"
             icon={FolderInput}
             disabled={ids.includes(destination.id)}
+            aria-label={`Move to ${destination.name}`}
+            title={destination.name}
             onClick={() => {
               onMove(destination)
               close()
             }}
           >
-            Move to {destination.name}
+            Move to {truncate(destination.name, BUTTON_NAME_MAX)}
           </Button>
         </>
       }

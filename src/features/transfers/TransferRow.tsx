@@ -13,13 +13,15 @@ import type { Transfer } from '@/lib/putio/types'
 import { IconButton } from '@/ui/Button'
 import { cx } from '@/ui/cx'
 import { ProgressBar } from '@/ui/Feedback'
-import { isActive, isFinished } from './queries'
+import { isFinished } from './queries'
 
-const TONE_TEXT: Record<StatusTone, string> = {
-  success: 'text-success',
-  progress: 'text-progress',
-  pending: 'text-pending',
-  danger: 'text-danger',
+// Labels stay muted; a small dot carries the status colour. Downloading uses
+// the brand accent to match the progress bar, queued states stay neutral.
+const TONE_DOT: Record<StatusTone, string> = {
+  success: 'bg-success',
+  progress: 'bg-accent',
+  pending: 'bg-fg-subtle',
+  danger: 'bg-danger',
 }
 
 export interface TransferRowProps {
@@ -72,7 +74,16 @@ export function TransferRow({
           {transfer.name}
         </p>
         <p className="flex min-w-0 gap-1.5 text-xs">
-          <span className={cx('shrink-0 font-medium', TONE_TEXT[status.tone])}>
+          <span
+            className={cx(
+              'inline-flex shrink-0 items-center gap-1.5 font-medium',
+              status.tone === 'danger' ? 'text-danger' : 'text-fg-muted'
+            )}
+          >
+            <span
+              aria-hidden
+              className={cx('size-1.5 rounded-full', TONE_DOT[status.tone])}
+            />
             {status.label}
           </span>
           <span className="truncate text-fg-muted">{details(transfer)}</span>
@@ -82,7 +93,6 @@ export function TransferRow({
             className="mt-1.5"
             label={`${transfer.name} progress`}
             value={transfer.percent_done ?? 0}
-            tone={isActive(transfer) ? 'progress' : 'accent'}
           />
         )}
       </div>

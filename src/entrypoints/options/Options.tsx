@@ -7,6 +7,7 @@ import { Logo } from '@/app/Logo'
 import { useSettings } from '@/app/session'
 import { ROOT_NAME, currentFolder, type Crumb } from '@/features/files/path'
 import { FolderPicker } from '@/features/files/FolderPicker'
+import { truncate } from '@/lib/format'
 import { updateSettings, type BadgeMode, type Settings } from '@/lib/storage'
 import { Button } from '@/ui/Button'
 import { Dialog } from '@/ui/Dialog'
@@ -69,6 +70,8 @@ function SaveFolderField({ settings }: { settings: Settings }) {
             <Button
               variant="primary"
               icon={FolderCheck}
+              aria-label={`Use ${destination.name}`}
+              title={destination.name}
               onClick={async () => {
                 await updateSettings({
                   saveFolderId: destination.id,
@@ -78,7 +81,7 @@ function SaveFolderField({ settings }: { settings: Settings }) {
                 setOpen(false)
               }}
             >
-              Use {destination.name}
+              Use {truncate(destination.name, 24)}
             </Button>
           </>
         }
@@ -128,8 +131,14 @@ function SettingsForm() {
         </select>
       </Field>
 
-      <fieldset className="py-4">
-        <legend className="font-medium">Toolbar badge</legend>
+      <div
+        role="radiogroup"
+        aria-labelledby={`${badgeModeName}-label`}
+        className="py-4"
+      >
+        <div id={`${badgeModeName}-label`} className="font-medium">
+          Toolbar badge
+        </div>
         <p className="mt-0.5 text-fg-muted">
           Transfer counts shown on the extension icon.
         </p>
@@ -148,7 +157,7 @@ function SettingsForm() {
             </label>
           ))}
         </div>
-      </fieldset>
+      </div>
 
       <Field
         label="Badge refresh"

@@ -61,15 +61,6 @@ function AccountMenu() {
         >
           <ExternalLink aria-hidden className="size-4" /> Open put.io
         </a>
-        <a
-          role="menuitem"
-          href={REPO_URL}
-          target="_blank"
-          rel="noreferrer"
-          className={itemClass}
-        >
-          <CodeXml aria-hidden className="size-4" /> Source on GitHub
-        </a>
         <hr className="my-1 border-line" />
         <button
           role="menuitem"
@@ -145,23 +136,35 @@ function LoggedInPopup() {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex h-14 shrink-0 items-center gap-3 border-b border-line px-3">
+      <header className="flex h-16 shrink-0 items-center gap-3 border-b border-line px-3">
         <a
           href="https://app.put.io/"
           target="_blank"
           rel="noreferrer"
           aria-label="Open put.io"
+          // Nudged down to leave room for the "simple" label above the logo
+          className="flex pt-3"
         >
           <Logo className="h-6" />
         </a>
         <Tabs active={tab} onChange={setTab} />
         <div className="ml-auto flex gap-0.5">
+          <AccountMenu />
           <IconButton
             label="Settings"
             icon={Settings}
             onClick={() => void browser.runtime.openOptionsPage()}
           />
-          <AccountMenu />
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Source on GitHub"
+            title="Source on GitHub"
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-fg transition-colors hover:bg-surface-hover"
+          >
+            <CodeXml aria-hidden className="size-4" />
+          </a>
         </div>
       </header>
       <main

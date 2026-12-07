@@ -83,6 +83,12 @@
     @apply outline-2 outline-offset-2 outline-focus;
   }
 
+  /* Tailwind v4's preflight resets buttons to cursor: default. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
   input[type='checkbox'] {
     accent-color: var(--accent);
   }

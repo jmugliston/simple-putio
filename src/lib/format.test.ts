@@ -6,6 +6,7 @@ import {
   formatSpeed,
   parseApiDate,
   transferStatus,
+  truncate,
 } from './format'
 
 describe('formatBytes', () => {
@@ -107,5 +108,22 @@ describe('diskUsage', () => {
     expect(
       diskUsage({ disk: { used: 0, avail: 0, size: 0 } }).usedPercent
     ).toBe(0)
+  })
+})
+
+describe('truncate', () => {
+  it('leaves short text alone', () => {
+    expect(truncate('Movies', 24)).toBe('Movies')
+    expect(truncate('a'.repeat(24), 24)).toBe('a'.repeat(24))
+  })
+
+  it('shortens long text to the limit with an ellipsis', () => {
+    const out = truncate('A very long folder name that keeps going', 24)
+    expect(out).toBe('A very long folder name…')
+    expect(out).toHaveLength(24)
+  })
+
+  it('does not leave a space before the ellipsis', () => {
+    expect(truncate('Hello world again', 7)).toBe('Hello…')
   })
 })
