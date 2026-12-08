@@ -2,7 +2,7 @@
  * @type {import('semantic-release').GlobalConfig}
  */
 export default {
-  branches: ['main', { name: 'next', prerelease: true }],
+  branches: ['main'],
   plugins: [
     [
       '@semantic-release/commit-analyzer',
@@ -29,12 +29,10 @@ export default {
       '@semantic-release/exec',
       {
         prepareCmd: 'pnpm build && pnpm check:build && pnpm zip',
-        // Only stable releases go to the Chrome Web Store: every prerelease
-        // on `next` has the same numeric manifest version (e.g. 3.0.0), which
-        // the store rejects after the first upload. Credentials come from the
-        // CHROME_* env vars set in the release workflow.
+        // Credentials come from the CHROME_* env vars set in the release
+        // workflow.
         publishCmd:
-          'if [ "${branch.name}" = "main" ]; then pnpm wxt submit --chrome-zip .output/simple-putio-v${nextRelease.version}-chrome.zip; else echo "Skipping Chrome Web Store publish for prerelease branch ${branch.name}"; fi',
+          'pnpm wxt submit --chrome-zip .output/simple-putio-v${nextRelease.version}-chrome.zip',
       },
     ],
     [

@@ -3,7 +3,6 @@ on:
   push:
     branches:
       - main
-      - next
 
 permissions:
   contents: read
@@ -37,7 +36,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Chrome Web Store API v2 (service account). Used by `wxt submit`
-          # in the publishCmd of release.config.js, on `main` only.
+          # in the publishCmd of release.config.js.
           CHROME_API_VERSION: v2
           # Hold each reviewed version until it's published from the dashboard,
           # and replace any review still pending from an earlier release.
