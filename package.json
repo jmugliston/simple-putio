@@ -30,7 +30,10 @@
     "format:check": "prettier --check .",
     "test": "vitest --run",
     "test:coverage": "vitest run --coverage",
-    "check:build": "node scripts/check-build.mjs"
+    "check:build": "node scripts/check-build.mjs",
+    "e2e": "wxt build && playwright test",
+    "e2e:ui": "wxt build && playwright test --ui",
+    "e2e:install": "playwright install --with-deps chromium"
   },
   "dependencies": {
     "@fontsource/silkscreen": "^5.3.1",
@@ -41,6 +44,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.65.2",
     "@semantic-release/exec": "^7.1.0",
     "@semantic-release/git": "^11.0.1",
     "@tailwindcss/vite": "^4.3.5",

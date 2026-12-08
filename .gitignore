@@ -3,6 +3,8 @@ node_modules
 .output
 .wxt
 coverage
+test-results
+playwright-report
 *.zip
 
 # Local configuration

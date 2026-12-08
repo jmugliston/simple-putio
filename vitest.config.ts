@@ -6,6 +6,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'happy-dom',
+    include: ['src/**/*.test.{ts,tsx}'],
     setupFiles: ['src/test/setup.ts'],
     restoreMocks: true,
     coverage: {

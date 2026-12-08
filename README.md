@@ -45,6 +45,7 @@ This token is only used by `pnpm dev`; builds and tests ignore it, and `pnpm che
 | `pnpm zip`         | Build a zip for the Chrome Web Store         |
 | `pnpm check:build` | Scan the build for leaked tokens             |
 | `pnpm test`        | Run the tests (`test:coverage` for coverage) |
+| `pnpm e2e`         | Build, then run the end-to-end tests         |
 | `pnpm typecheck`   | Type-check with TypeScript                   |
 | `pnpm lint`        | Lint with ESLint                             |
 | `pnpm format`      | Format with Prettier                         |
@@ -61,6 +62,18 @@ src/
 ```
 
 Built with [WXT](https://wxt.dev/), React, TanStack Query and Tailwind CSS.
+
+### End-to-end tests
+
+The Playwright tests in `e2e/` load the production build into Chromium and drive the real popup, options page and service worker. No put.io account is needed: every request to `api.put.io` is answered by an in-memory fake (`e2e/mock/putio.ts`) that keeps state between calls, and all other network traffic is blocked.
+
+```sh
+pnpm e2e:install  # once: download Chromium
+pnpm e2e          # build and run headless
+pnpm e2e:ui       # build and open Playwright's UI mode
+```
+
+Tests start logged in with a fake token; use `test.use({ loggedIn: false })` to start logged out. Seed or inspect the fake account through the `putio` fixture (`putio.state`, `putio.callsTo(path)`, `putio.failNext(path, …)`).
 
 ### Releases
 
