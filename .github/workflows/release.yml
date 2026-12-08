@@ -3,9 +3,21 @@ on:
   push:
     branches:
       - main
+  # Dependabot's auto-merges do not trigger the push event, so a weekly run
+  # (after Monday's 03:00 UTC updates have had time to pass CI and merge)
+  # releases runtime dependency updates. With nothing to release it does
+  # nothing.
+  schedule:
+    - cron: '0 12 * * 1'
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+# A push and the scheduled run must never release at the same time
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:

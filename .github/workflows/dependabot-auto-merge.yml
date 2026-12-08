@@ -1,0 +1,31 @@
+name: Dependabot auto-merge
+
+# Turns on auto-merge for Dependabot's minor, patch and security PRs, so they
+# merge once the required checks (build, e2e) pass. Major updates are left
+# for review.
+#
+# Merges made this way do not trigger workflows on main (GitHub's rule for
+# GITHUB_TOKEN), so the scheduled run in release.yml releases any runtime
+# dependency updates.
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  auto-merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - id: metadata
+        uses: dependabot/fetch-metadata@v2
+      - name: Enable auto-merge
+        if: steps.metadata.outputs.update-type != 'version-update:semver-major'
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
