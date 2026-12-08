@@ -1,0 +1,10 @@
+.output
+.wxt
+coverage
+test-results
+playwright-report
+node_modules
+pnpm-lock.yaml
+pnpm-workspace.yaml
+*.svg
+CHANGELOG.md

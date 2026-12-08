@@ -1,0 +1,102 @@
+@import 'tailwindcss';
+
+/* `dark:` follows the theme the page resolved (see src/lib/theme.ts). */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * Design tokens. Components use semantic names (bg-surface, text-fg-muted,
+ * border-line…) so light and dark themes only differ here. <html> carries
+ * data-theme="light" | "dark", resolved from the user's setting.
+ */
+:root {
+  color-scheme: light;
+
+  --surface: #ffffff;
+  --surface-muted: #f6f6f7;
+  --surface-hover: #eeeef0;
+  --surface-raised: #ffffff;
+  --line: #e4e4e7;
+  --fg: #1f1f23;
+  --fg-muted: #6b6b76;
+  --fg-subtle: #a1a1aa;
+  --accent: #fdce45;
+  --accent-hover: #f5c02a;
+  --accent-fg: #1f1f23;
+  --accent-soft: #fff6d6;
+  --success: #16a34a;
+  --progress: #2563eb;
+  --pending: #d97706;
+  --danger: #dc2626;
+  --danger-soft: #fdecec;
+  --focus: #b7860b;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --surface: #18181b;
+  --surface-muted: #202024;
+  --surface-hover: #2a2a2f;
+  --surface-raised: #232327;
+  --line: #34343a;
+  --fg: #f4f4f5;
+  --fg-muted: #a1a1aa;
+  --fg-subtle: #71717a;
+  --accent: #fdce45;
+  --accent-hover: #ffd966;
+  --accent-fg: #1f1f23;
+  --accent-soft: #3a3220;
+  --success: #4ade80;
+  --progress: #60a5fa;
+  --pending: #fbbf24;
+  --danger: #f87171;
+  --danger-soft: #3b1f20;
+  --focus: #fdce45;
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-raised: var(--surface-raised);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-progress: var(--progress);
+  --color-pending: var(--pending);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-focus: var(--focus);
+  --font-sans:
+    'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    @apply bg-surface text-fg font-sans text-sm antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-focus;
+  }
+
+  /* Tailwind v4's preflight resets buttons to cursor: default. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  input[type='checkbox'] {
+    accent-color: var(--accent);
+  }
+
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.45);
+  }
+}

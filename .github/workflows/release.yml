@@ -23,12 +23,10 @@ jobs:
           ssh-key: ${{ secrets.DEPLOY_KEY }}
           fetch-depth: 0
       - uses: pnpm/action-setup@v4
-        with:
-          version: 10
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
-          node-version: 'lts/*'
+          node-version: 24
           cache: 'pnpm'
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -37,5 +35,15 @@ jobs:
       - name: Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ''
-        run: pnpm add -g @semantic-release/git @semantic-release/exec semantic-release && semantic-release
+          # Chrome Web Store API v2 (service account). Used by `wxt submit`
+          # in the publishCmd of release.config.js.
+          CHROME_API_VERSION: v2
+          # Hold each reviewed version until it's published from the dashboard,
+          # and replace any review still pending from an earlier release.
+          CHROME_PUBLISH_TYPE: STAGED_PUBLISH
+          CHROME_CANCEL_PENDING: 'true'
+          CHROME_EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
+          CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
+          CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL: ${{ secrets.CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL }}
+          CHROME_SERVICE_ACCOUNT_PRIVATE_KEY: ${{ secrets.CHROME_SERVICE_ACCOUNT_PRIVATE_KEY }}
+        run: pnpm exec semantic-release

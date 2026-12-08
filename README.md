@@ -1,62 +1,99 @@
-# Simple Put.io Chrome Extension
+# simple put.io
 
-A simple Chrome extension for [Put.io](https://put.io/).
+A small Chrome extension for [put.io](https://put.io/): browse and manage your files, watch transfers, and send links to put.io from any page.
 
-It can be added from the Chrome web store [here](https://chromewebstore.google.com/detail/simple-putio/ndplpdcmieejddbajolphphlbgfgjmho).
+Install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/simple-putio/ndplpdcmieejddbajolphphlbgfgjmho).
 
-## Getting Started
+## Features
 
-### Install
+- **Send to put.io**: right-click a link or magnet, or select text that contains magnets/URLs, and send them all to put.io (into a folder of your choice).
+- **Files**: browse folders, create, move and delete files, download single files, zip folders, and generate shareable download links.
+- **Transfers**: progress, speed and ETA; cancel, retry, stop seeding and clear finished transfers.
+- **Toolbar badge**: active/completed transfer counts, refreshed in the background.
+- **Settings**: default save folder, refresh intervals, badge mode and notifications.
+- Light and dark themes (follows your system), and full keyboard support.
 
-```
-npm install
-```
+## Privacy & security
 
-### Development
+- Your put.io access token is stored only on this device (`chrome.storage.local`), and is sent to `api.put.io` in the `Authorization` header only, never in URLs.
+- Download links are created by put.io's download-links API and do **not** contain your token, so they are safe to paste into a download manager or share.
+- The extension only talks to `https://api.put.io`. Log out at any time from the account menu.
 
-Create a .env file in the root of the project like the following:
+## Development
+
+Requires Node.js 22+ and [pnpm](https://pnpm.io/) (the version is pinned in `package.json`).
 
 ```sh
-# Put.io OAuth token (https://app.put.io/oauth)
+pnpm install
+pnpm dev        # launches Chrome with the extension loaded and hot reload
+```
+
+An unpacked extension gets a different ID from the store version, so put.io's OAuth redirect will not match it. For local development, create a `.env` file with a token from [app.put.io/oauth](https://app.put.io/oauth):
+
+```sh
 VITE_ACCESS_TOKEN=XXXXXXXX
 ```
 
-Use the following to run in dev mode:
+This token is only used by `pnpm dev`; builds and tests ignore it, and `pnpm check:build` fails if it ever ends up in the bundle.
+
+### Scripts
+
+| Command            | Description                                   |
+| ------------------ | --------------------------------------------- |
+| `pnpm dev`         | Run in development mode                       |
+| `pnpm build`       | Production build in `.output/chrome-mv3`      |
+| `pnpm zip`         | Build a zip for the Chrome Web Store          |
+| `pnpm check:build` | Scan the build for leaked tokens              |
+| `pnpm test`        | Run the tests (`test:coverage` for coverage)  |
+| `pnpm e2e`         | Build, then run the end-to-end tests          |
+| `pnpm screenshots` | Regenerate the images in `assets/screenshots` |
+| `pnpm typecheck`   | Type-check with TypeScript                    |
+| `pnpm lint`        | Lint with ESLint                              |
+| `pnpm format`      | Format with Prettier                          |
+
+### Project layout
 
 ```
-npm run dev
+src/
+  entrypoints/   popup, options page and background service worker (WXT)
+  features/      files, transfers and account UI with their data hooks
+  lib/           put.io API client, auth, storage, badge and link parsing
+  app/           providers shared by the popup and options page
+  ui/            design-system primitives (buttons, dialog, toasts…)
 ```
 
-### Test
+Built with [WXT](https://wxt.dev/), React, TanStack Query and Tailwind CSS.
 
-```
-npm run test
+### End-to-end tests
+
+The Playwright tests in `e2e/` load the production build into Chromium and drive the real popup, options page and service worker. No put.io account is needed: every request to `api.put.io` is answered by an in-memory fake (`e2e/mock/putio.ts`) that keeps state between calls, and all other network traffic is blocked.
+
+```sh
+pnpm e2e:install  # once: download Chromium
+pnpm e2e          # build and run headless
+pnpm e2e:ui       # build and open Playwright's UI mode
 ```
 
-### Build a release
+Tests start logged in with a fake token; use `test.use({ loggedIn: false })` to start logged out. Seed or inspect the fake account through the `putio` fixture (`putio.state`, `putio.callsTo(path)`, `putio.failNext(path, …)`).
 
-```
-npm run build:release
-```
+### Releases
+
+Releases are automated with [semantic-release](https://semantic-release.gitbook.io/) from [Conventional Commits](https://www.conventionalcommits.org/). Pushing to `main` publishes a release; pushing to `next` publishes a prerelease. The version comes from `package.json`, and the Chrome Web Store zip is attached to each GitHub release.
 
 ## Screenshots
 
-### View files
+### Files
 
-![Image of extension showing files](https://github.com/jmugliston/simple-putio/raw/main/assets/screenshots/open-files.png)
+![Extension showing files](https://github.com/jmugliston/simple-putio/raw/main/assets/screenshots/open-files.png)
 
-### View transfers
+### Transfers
 
-![Image of extension showing transfers](https://github.com/jmugliston/simple-putio/raw/main/assets/screenshots/open-transfers.png)
+![Extension showing transfers](https://github.com/jmugliston/simple-putio/raw/main/assets/screenshots/open-transfers.png)
 
-### Add folders
+### Settings
 
-![Image of extension showing add folder](https://github.com/jmugliston/simple-putio/raw/main/assets/screenshots/add-folder.png)
+![Extension settings](https://github.com/jmugliston/simple-putio/raw/main/assets/screenshots/settings.png)
 
-### Move files
+### Send to put.io from the context menu
 
-![Image of extension showing move files](https://github.com/jmugliston/simple-putio/raw/main/assets/screenshots/move-files.png)
-
-### Add files from context menu
-
-![Image of context menu](https://github.com/jmugliston/simple-putio/raw/main/assets/screenshots/context-menu.png)
+![Context menu](https://github.com/jmugliston/simple-putio/raw/main/assets/screenshots/context-menu.png)
