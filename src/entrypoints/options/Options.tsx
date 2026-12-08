@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from 'react'
-import { Folder, FolderCheck } from 'lucide-react'
+import { Folder, FolderCheck, Monitor, Moon, Sun } from 'lucide-react'
 
 import { AppShell } from '@/app/AppShell'
 import { LoginScreen } from '@/app/LoginScreen'
@@ -8,12 +8,20 @@ import { useSettings } from '@/app/session'
 import { ROOT_NAME, currentFolder, type Crumb } from '@/features/files/path'
 import { FolderPicker } from '@/features/files/FolderPicker'
 import { truncate } from '@/lib/format'
+import type { Theme } from '@/lib/theme'
 import { updateSettings, type BadgeMode, type Settings } from '@/lib/storage'
 import { Button } from '@/ui/Button'
+import { cx } from '@/ui/cx'
 import { Dialog } from '@/ui/Dialog'
 
 const POLL_OPTIONS = [3, 5, 10, 30]
 const BADGE_INTERVAL_OPTIONS = [0.5, 1, 5, 15]
+const THEMES = [
+  { value: 'system', label: 'System', icon: Monitor },
+  { value: 'light', label: 'Light', icon: Sun },
+  { value: 'dark', label: 'Dark', icon: Moon },
+] as const satisfies readonly { value: Theme; label: string; icon: unknown }[]
+
 const BADGE_MODES: { value: BadgeMode; label: string; hint: string }[] = [
   { value: 'all', label: 'Active and completed', hint: 'e.g. “2/3”' },
   { value: 'active', label: 'Active only', hint: 'Downloads in progress' },
@@ -42,6 +50,42 @@ function Field({
 
 const selectClass =
   'h-8 rounded-md border border-line bg-surface px-2 outline-none focus:border-accent'
+
+function ThemeField({ theme }: { theme: Theme }) {
+  const name = useId()
+  return (
+    <Field label={<span id={`${name}-label`}>Theme</span>}>
+      <div
+        role="radiogroup"
+        aria-labelledby={`${name}-label`}
+        className="flex rounded-md border border-line bg-surface-muted p-0.5"
+      >
+        {THEMES.map(({ value, label, icon: Icon }) => (
+          <label
+            key={value}
+            className={cx(
+              'flex h-7 cursor-pointer items-center gap-1.5 rounded px-2.5 has-focus-visible:outline-2 has-focus-visible:outline-focus',
+              theme === value
+                ? 'bg-surface-raised text-fg shadow-sm'
+                : 'text-fg-muted hover:text-fg'
+            )}
+          >
+            <input
+              type="radio"
+              name={name}
+              value={value}
+              className="sr-only"
+              checked={theme === value}
+              onChange={() => void updateSettings({ theme: value })}
+            />
+            <Icon aria-hidden className="size-4" />
+            {label}
+          </label>
+        ))}
+      </div>
+    </Field>
+  )
+}
 
 function SaveFolderField({ settings }: { settings: Settings }) {
   const [open, setOpen] = useState(false)
@@ -99,6 +143,8 @@ function SettingsForm() {
 
   return (
     <div className="divide-y divide-line">
+      <ThemeField theme={settings.theme} />
+
       <SaveFolderField settings={settings} />
 
       <Field label="Notify when links are sent" hint="Errors are always shown.">

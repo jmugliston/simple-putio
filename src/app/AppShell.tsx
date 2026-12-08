@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { QueryClientProvider } from '@tanstack/react-query'
 
 import { createPutioClient } from '@/lib/putio/client'
+import { applyTheme } from '@/lib/theme'
 import { ToastProvider } from '@/ui/Toast'
 import { CenteredSpinner } from '@/ui/Feedback'
 import {
@@ -24,8 +25,13 @@ export interface AppShellProps {
  */
 export function AppShell({ loggedOut, children }: AppShellProps) {
   const token = useAccessToken()
-  const { settings } = useStoredSettings()
+  const { settings, loaded } = useStoredSettings()
   const [queryClient] = useState(createQueryClient)
+
+  // Wait for the stored value so the defaults don't override the cached theme
+  useEffect(() => {
+    if (loaded) applyTheme(settings.theme)
+  }, [loaded, settings.theme])
 
   // Drop cached account data as soon as the user logs out
   useEffect(() => {

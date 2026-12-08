@@ -1,5 +1,7 @@
 import { storage } from 'wxt/utils/storage'
 
+import type { Theme } from './theme'
+
 export type BadgeMode = 'all' | 'active' | 'off'
 
 export interface Settings {
@@ -12,6 +14,7 @@ export interface Settings {
   badgeIntervalMinutes: number
   badgeMode: BadgeMode
   notifyOnAdd: boolean
+  theme: Theme
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -21,6 +24,7 @@ export const DEFAULT_SETTINGS: Settings = {
   badgeIntervalMinutes: 1,
   badgeMode: 'all',
   notifyOnAdd: true,
+  theme: 'system',
 }
 
 /**

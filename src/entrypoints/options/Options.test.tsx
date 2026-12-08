@@ -59,6 +59,26 @@ describe('Options', () => {
     )
   })
 
+  it('switches the theme', async () => {
+    await accessTokenItem.setValue('tok')
+    const user = userEvent.setup()
+    render(<Options />)
+
+    const group = await screen.findByRole('radiogroup', { name: 'Theme' })
+    expect(within(group).getByRole('radio', { name: 'System' })).toBeChecked()
+
+    await user.click(within(group).getByRole('radio', { name: 'Dark' }))
+    await waitFor(() =>
+      expect(document.documentElement.dataset.theme).toBe('dark')
+    )
+    expect((await getSettings()).theme).toBe('dark')
+
+    await user.click(within(group).getByRole('radio', { name: 'Light' }))
+    await waitFor(() =>
+      expect(document.documentElement.dataset.theme).toBe('light')
+    )
+  })
+
   it('chooses the default save folder', async () => {
     await accessTokenItem.setValue('tok')
     const user = userEvent.setup()
