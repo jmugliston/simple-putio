@@ -38,17 +38,18 @@ This token is only used by `pnpm dev`; builds and tests ignore it, and `pnpm che
 
 ### Scripts
 
-| Command            | Description                                  |
-| ------------------ | -------------------------------------------- |
-| `pnpm dev`         | Run in development mode                      |
-| `pnpm build`       | Production build in `.output/chrome-mv3`     |
-| `pnpm zip`         | Build a zip for the Chrome Web Store         |
-| `pnpm check:build` | Scan the build for leaked tokens             |
-| `pnpm test`        | Run the tests (`test:coverage` for coverage) |
-| `pnpm e2e`         | Build, then run the end-to-end tests         |
-| `pnpm typecheck`   | Type-check with TypeScript                   |
-| `pnpm lint`        | Lint with ESLint                             |
-| `pnpm format`      | Format with Prettier                         |
+| Command            | Description                                   |
+| ------------------ | --------------------------------------------- |
+| `pnpm dev`         | Run in development mode                       |
+| `pnpm build`       | Production build in `.output/chrome-mv3`      |
+| `pnpm zip`         | Build a zip for the Chrome Web Store          |
+| `pnpm check:build` | Scan the build for leaked tokens              |
+| `pnpm test`        | Run the tests (`test:coverage` for coverage)  |
+| `pnpm e2e`         | Build, then run the end-to-end tests          |
+| `pnpm screenshots` | Regenerate the images in `assets/screenshots` |
+| `pnpm typecheck`   | Type-check with TypeScript                    |
+| `pnpm lint`        | Lint with ESLint                              |
+| `pnpm format`      | Format with Prettier                          |
 
 ### Project layout
 
@@ -88,6 +89,10 @@ Releases are automated with [semantic-release](https://semantic-release.gitbook.
 ### Transfers
 
 ![Extension showing transfers](https://github.com/jmugliston/simple-putio/raw/main/assets/screenshots/open-transfers.png)
+
+### Settings
+
+![Extension settings](https://github.com/jmugliston/simple-putio/raw/main/assets/screenshots/settings.png)
 
 ### Send to put.io from the context menu
 

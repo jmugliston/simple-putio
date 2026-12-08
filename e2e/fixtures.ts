@@ -52,7 +52,7 @@ export const test = base.extend<Fixtures & Options>({
     )
   },
 
-  context: async ({ putio }, use) => {
+  context: async ({ putio, deviceScaleFactor, colorScheme }, use) => {
     if (!existsSync(EXTENSION_DIR)) {
       throw new Error(
         `${EXTENSION_DIR} not found: run \`pnpm build\` (or \`pnpm e2e\`) first`
@@ -61,6 +61,9 @@ export const test = base.extend<Fixtures & Options>({
     const context = await chromium.launchPersistentContext('', {
       // The full Chromium build: its headless mode can load extensions
       channel: 'chromium',
+      // Playwright's standard `use` options, e.g. for crisp screenshots
+      deviceScaleFactor,
+      colorScheme,
       args: [
         `--disable-extensions-except=${EXTENSION_DIR}`,
         `--load-extension=${EXTENSION_DIR}`,
@@ -127,7 +130,8 @@ export const test = base.extend<Fixtures & Options>({
     if (loggedIn) await login()
     await use(async () => {
       const page = await context.newPage()
-      await page.setViewportSize({ width: 600, height: 550 })
+      // The popup's own size (Popup.tsx)
+      await page.setViewportSize({ width: 600, height: 560 })
       await page.goto(`chrome-extension://${extensionId}/popup.html`)
       return page
     })

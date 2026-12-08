@@ -33,7 +33,8 @@
     "check:build": "node scripts/check-build.mjs",
     "e2e": "wxt build && playwright test",
     "e2e:ui": "wxt build && playwright test --ui",
-    "e2e:install": "playwright install --with-deps chromium"
+    "e2e:install": "playwright install --with-deps chromium",
+    "screenshots": "wxt build && playwright test --config playwright.screenshots.config.ts"
   },
   "dependencies": {
     "@fontsource/silkscreen": "^5.3.1",
