@@ -1,50 +1,42 @@
-import '@fontsource/permanent-marker/latin-400.css'
+import '@fontsource/silkscreen/latin-700.css'
 
 import logoDark from '@/assets/putio-logo-dark.svg'
 import logoLight from '@/assets/putio-logo.svg'
+import { cx } from '@/ui/cx'
 
 /**
- * The put.io logo with a "simple" tape label over its top-left corner. The
- * label is drawn in the logo's own coordinate space (376×96), so it scales with
- * whatever height the logo is given.
+ * The put.io logo with a small pixel-font "simple" label above it. The label
+ * is drawn in the logo's own horizontal coordinate space (376 wide) and
+ * stretched to the logo's rendered width, so it scales with whatever height
+ * the logo is given.
  */
 export function Logo({ className }: { className?: string }) {
   return (
     <span
-      className="relative inline-flex"
+      className="inline-flex flex-col items-start"
       role="img"
       aria-label="simple put.io"
     >
-      <picture>
-        <source srcSet={logoDark} media="(prefers-color-scheme: dark)" />
-        <img src={logoLight} alt="" className={className} />
-      </picture>
-      <svg
-        aria-hidden
-        viewBox="0 0 376 96"
-        className="pointer-events-none absolute inset-0 size-full overflow-visible"
-      >
-        {/* A strip of tape with the word scrawled on it */}
-        <g transform="rotate(-10 -10 20)">
-          <rect
-            x="-16"
-            y="-28"
-            width="196"
-            height="58"
-            rx="3"
-            className="fill-fg"
-          />
-          <text
-            x="-10"
-            y="20"
-            fontFamily="'Permanent Marker', cursive"
-            fontSize="62"
-            className="fill-accent dark:fill-accent-fg"
-          >
-            simple
-          </text>
-        </g>
+      {/* w-0 + min-w-full: take the logo's width without widening the wrapper */}
+      <svg aria-hidden viewBox="0 0 376 48" className="block w-0 min-w-full">
+        <text
+          x="0"
+          y="34"
+          fontFamily="'Silkscreen', monospace"
+          fontWeight="700"
+          fontSize="36"
+          letterSpacing="2"
+          className="fill-fg-muted"
+        >
+          simple
+        </text>
       </svg>
+      <img src={logoLight} alt="" className={cx(className, 'dark:hidden')} />
+      <img
+        src={logoDark}
+        alt=""
+        className={cx(className, 'hidden dark:block')}
+      />
     </span>
   )
 }

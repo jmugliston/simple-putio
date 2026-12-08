@@ -142,8 +142,7 @@ function LoggedInPopup() {
           target="_blank"
           rel="noreferrer"
           aria-label="Open put.io"
-          // Nudged down to leave room for the "simple" label above the logo
-          className="flex pt-3"
+          className="flex"
         >
           <Logo className="h-6" />
         </a>
