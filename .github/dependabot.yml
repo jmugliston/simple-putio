@@ -3,21 +3,42 @@ updates:
   - package-ecosystem: 'npm'
     directory: '/'
     versioning-strategy: increase
-    commit-message:
-      prefix: 'chore'
     schedule:
       interval: 'weekly'
+      day: 'monday'
+      time: '03:00'
+      timezone: 'Etc/UTC'
+    commit-message:
+      # Shipped in the extension: a patch release (see release.config.js)
+      prefix: 'fix(deps)'
+      # Build and test tooling: no release on its own
+      prefix-development: 'build(deps)'
+    # Minor and patch updates arrive as grouped PRs, auto-merged once CI passes
+    # (.github/workflows/dependabot-auto-merge.yml). Runtime and dev updates
+    # are kept apart so each PR has one commit prefix. Majors are not grouped:
+    # each gets its own PR, merged by hand.
     groups:
-      dev-dependencies:
+      runtime:
+        applies-to: version-updates
+        dependency-type: 'production'
+        update-types: ['minor', 'patch']
+      dev:
+        applies-to: version-updates
         dependency-type: 'development'
         update-types: ['minor', 'patch']
-    ignore:
-      - dependency-name: '*'
-        update-types: ['version-update:semver-major']
+      security:
+        applies-to: security-updates
+        update-types: ['minor', 'patch']
 
   - package-ecosystem: 'github-actions'
     directory: '/'
-    commit-message:
-      prefix: 'chore'
     schedule:
-      interval: 'monthly'
+      interval: 'weekly'
+      day: 'monday'
+      time: '03:00'
+      timezone: 'Etc/UTC'
+    commit-message:
+      prefix: 'ci'
+    groups:
+      actions:
+        update-types: ['minor', 'patch']
