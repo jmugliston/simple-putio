@@ -1,5 +1,6 @@
 /**
- * Generates the README / store screenshots in assets/screenshots.
+ * Generates the README and Chrome Web Store screenshots (1280x800) in
+ * assets/screenshots.
  *
  *   pnpm screenshots
  *
@@ -15,7 +16,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import type { Page } from '@playwright/test'
+import type { BrowserContext, Page } from '@playwright/test'
 
 import { makeFile, makeTransfer } from '../src/test/factories'
 import { expect, test } from './fixtures'
@@ -167,40 +168,70 @@ async function useWindowsFont(page: Page) {
   return page
 }
 
-/** Save a screenshot of the whole page as `name`. */
-async function capture(page: Page, name: string) {
+/*
+ * The Chrome Web Store needs screenshots of exactly 1280x800. Pages are laid
+ * out in a 1024x640 window at 1.25x, which renders natively at that size.
+ */
+const STORE = { width: 1024, height: 640, scale: 1.25 }
+const BACKGROUND = '#f6f6f7'
+
+/** Wait until `page` has settled, then screenshot its viewport. */
+async function settle(page: Page, path?: string) {
   // Let fonts load, the tab-focus refetch settle and animations finish
   await page.evaluate(() => document.fonts.ready)
   await page.waitForLoadState('networkidle')
   await page.mouse.move(0, 0)
-  await page.screenshot({
-    path: `${OUT_DIR}${name}`,
-    animations: 'disabled',
-    caret: 'hide',
-  })
+  return page.screenshot({ path, animations: 'disabled', caret: 'hide' })
 }
 
-test.use({ deviceScaleFactor: 2, colorScheme: 'light' })
+/** Save the popup, at its real size, centred on a plain 1280x800 image. */
+async function capturePopup(
+  context: BrowserContext,
+  popup: Page,
+  name: string
+) {
+  const shot = await settle(popup)
+  const { width } = popup.viewportSize()!
 
-test('files', async ({ putio, openPopup }) => {
+  const canvas = await context.newPage()
+  await canvas.setViewportSize(STORE)
+  await canvas.setContent(
+    `<body style="margin: 0; height: 100vh; display: grid; place-items: center; background: ${BACKGROUND}">
+       <img width="${width}" src="data:image/png;base64,${shot.toString('base64')}">
+     </body>`
+  )
+  await canvas.locator('img').evaluate((img: HTMLImageElement) => img.decode())
+  await canvas.screenshot({ path: `${OUT_DIR}${name}` })
+  await canvas.close()
+}
+
+/** Save a full page, laid out in the 1280x800 window. */
+async function capturePage(page: Page, name: string) {
+  await page.setViewportSize(STORE)
+  await settle(page, `${OUT_DIR}${name}`)
+}
+
+test.use({ deviceScaleFactor: STORE.scale, colorScheme: 'light' })
+
+test('files', async ({ context, putio, openPopup }) => {
   seed(putio)
   const popup = await useWindowsFont(await openPopup())
   await expect(popup.getByText(ISOS[0]!.name)).toBeVisible()
   await expect(popup.getByText('% used')).toBeVisible()
 
-  await capture(popup, 'open-files.png')
+  await capturePopup(context, popup, 'open-files.png')
 })
 
-test('transfers', async ({ putio, openPopup }) => {
+test('transfers', async ({ context, putio, openPopup }) => {
   seed(putio)
   const popup = await useWindowsFont(await openPopup())
   await popup.getByRole('tab', { name: 'Transfers' }).click()
   await expect(popup.getByText('2 active · 4 finished')).toBeVisible()
 
-  await capture(popup, 'open-transfers.png')
+  await capturePopup(context, popup, 'open-transfers.png')
 })
 
-test('new folder dialog', async ({ putio, openPopup }) => {
+test('new folder dialog', async ({ context, putio, openPopup }) => {
   seed(putio, { withFolder: false })
   const popup = await useWindowsFont(await openPopup())
   await expect(popup.getByText(ISOS[0]!.name)).toBeVisible()
@@ -208,10 +239,10 @@ test('new folder dialog', async ({ putio, openPopup }) => {
   await popup.getByRole('button', { name: 'New folder' }).click()
   await popup.getByLabel('Folder name').fill('Ubuntu')
 
-  await capture(popup, 'add-folder.png')
+  await capturePopup(context, popup, 'add-folder.png')
 })
 
-test('move dialog', async ({ putio, openPopup }) => {
+test('move dialog', async ({ context, putio, openPopup }) => {
   seed(putio)
   const popup = await useWindowsFont(await openPopup())
   await popup.getByRole('checkbox', { name: `Select ${ISOS[0]!.name}` }).check()
@@ -222,7 +253,7 @@ test('move dialog', async ({ putio, openPopup }) => {
   await dialog.getByRole('button', { name: 'Ubuntu' }).click()
   await expect(dialog.getByRole('button', { name: 'Flavours' })).toBeVisible()
 
-  await capture(popup, 'move-files.png')
+  await capturePopup(context, popup, 'move-files.png')
 })
 
 test('settings', async ({ putio, openOptions, serviceWorker }) => {
@@ -233,12 +264,7 @@ test('settings', async ({ putio, openOptions, serviceWorker }) => {
     })
   )
   const options = await useWindowsFont(await openOptions())
-  await options.setViewportSize({ width: 720, height: 900 })
   await expect(options.getByText('Ubuntu', { exact: true })).toBeVisible()
 
-  // Trim the empty space below the page content
-  const height = await options.evaluate(() => document.body.scrollHeight)
-  await options.setViewportSize({ width: 720, height })
-
-  await capture(options, 'settings.png')
+  await capturePage(options, 'settings.png')
 })
