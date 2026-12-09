@@ -59,7 +59,7 @@
     "@wxt-dev/module-react": "^1.2.2",
     "eslint": "^9.39.5",
     "eslint-plugin-react-hooks": "^5.2.0",
-    "eslint-plugin-react-refresh": "^0.4.26",
+    "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^15.15.0",
     "happy-dom": "^21.0.4",
     "prettier": "^3.10.2",
