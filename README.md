@@ -78,7 +78,7 @@ Tests start logged in with a fake token; use `test.use({ loggedIn: false })` to 
 
 ### Releases
 
-Releases are automated with [semantic-release](https://semantic-release.gitbook.io/) from [Conventional Commits](https://www.conventionalcommits.org/). Pushing to `main` publishes a release; pushing to `next` publishes a prerelease. The version comes from `package.json`, and the Chrome Web Store zip is attached to each GitHub release.
+Releases are automated with [semantic-release](https://semantic-release.gitbook.io/) from [Conventional Commits](https://www.conventionalcommits.org/). Work happens on short-lived branches merged into `main` through pull requests. Merging a `feat`, `fix` or `chore` commit (or a breaking change) publishes a release: the zip is attached to the GitHub release and submitted to the Chrome Web Store, where it waits to be published from the dashboard. Other types, such as `ci`, `docs`, `test` and `build`, don't release.
 
 ## Screenshots
 
