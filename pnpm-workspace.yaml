@@ -1,3 +1,5 @@
 allowBuilds:
   es5-ext: true
   esbuild: true
+# Only install versions published at least 3 days ago (in minutes)
+minimumReleaseAge: 4320
