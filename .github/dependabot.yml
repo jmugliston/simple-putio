@@ -18,7 +18,9 @@ updates:
       # Build and test tooling: no release on its own
       prefix-development: 'build(deps)'
     # Minor and patch updates arrive as grouped PRs, auto-merged once CI passes
-    # (.github/workflows/dependabot-auto-merge.yml). Runtime and dev updates
+    # (.github/workflows/dependabot-auto-merge.yml), unless they include a 0.x
+    # bump semver allows to break (minor of 0.x, any of 0.0.x), which waits for
+    # review. Runtime and dev updates
     # are kept apart so each PR has one commit prefix. Majors are not grouped:
     # each gets its own PR, merged by hand.
     groups:
