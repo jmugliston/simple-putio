@@ -1,8 +1,8 @@
 name: Dependabot auto-merge
 
 # Turns on auto-merge for Dependabot's minor, patch and security PRs, so they
-# merge once the required checks (build, e2e) pass. Major updates are left
-# for review.
+# merge once the required checks (build, e2e) pass. Major updates, and
+# breaking-range bumps of 0.x dependencies, are left for review.
 #
 # Merges made this way do not trigger workflows on main (GitHub's rule for
 # GITHUB_TOKEN), so the scheduled run in release.yml releases any runtime
@@ -23,8 +23,27 @@ jobs:
     steps:
       - id: metadata
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+      # In semver, 0.x releases may break in a minor bump (0.2 -> 0.3), and
+      # 0.0.x releases in any bump. Leave those for review, including when
+      # they are one dependency in a group.
+      - name: Check for 0.x breaking-range bumps
+        id: zerox
+        env:
+          DEPS: ${{ steps.metadata.outputs.updated-dependencies-json }}
+        run: |
+          found=$(jq -r 'any(.[];
+            (.prevVersion // "" | test("^v?0\\.0\\.")) or
+            ((.prevVersion // "" | test("^v?0\\.")) and .updateType == "version-update:semver-minor")
+          )' <<<"$DEPS")
+          echo "found=$found" >> "$GITHUB_OUTPUT"
+          if [ "$found" = true ]; then
+            echo "::notice::0.x dependency bump; leaving this PR for review"
+          fi
       - name: Enable auto-merge
-        if: steps.metadata.outputs.update-type != 'version-update:semver-major'
+        if: >-
+          steps.metadata.outputs.update-type != 'version-update:semver-major' &&
+          steps.zerox.outputs.found != 'true'
         run: gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
